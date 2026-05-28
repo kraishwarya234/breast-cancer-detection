@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Breast Cancer Detection using Infrared Thermography</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Google Fonts for Modern Look -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --main-pink: #ea4a89;
+      --main-purple: #9254ff;
+      --main-orange: #ff7a3c;
+      --main-bg: #fff;
+      --card-radius: 2rem;
+      --shadow: 0 4px 32px 0 #e8e3f7;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: var(--main-bg);
+      font-family: 'Montserrat', Arial, sans-serif;
+      color: #1a2539;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .main-hero {
+      display: flex;
+      min-height: 100vh;
+      align-items: stretch;
+      justify-content: stretch;
+      width: 100vw;
+      max-width: 100vw;
+      position: relative;
+      background: var(--main-bg);
+    }
+
+    .hero-left {
+      flex: 1.1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 4vw 0 6vw;
+      background: var(--main-bg);
+      position: relative;
+      z-index: 2;
+    }
+
+    .abstract-bg {
+      position: absolute;
+      top: 0; left: 0; bottom: 0; right: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .abstract-bg .circle {
+      position: absolute;
+      background: var(--main-orange);
+      opacity: 0.12;
+      border-radius: 50%;
+      width: 320px; height: 320px;
+      right: -100px; top: 5%;
+      z-index: 1;
+      filter: blur(1px);
+    }
+    .abstract-bg .oval {
+      position: absolute;
+      background: var(--main-purple);
+      opacity: 0.07;
+      width: 180px; height: 480px;
+      left: -90px; top: 45%;
+      border-radius: 90px / 240px;
+      z-index: 1;
+      filter: blur(1px);
+      transform: rotate(-22deg);
+    }
+    .abstract-bg .stripe {
+      position: absolute;
+      background: var(--main-pink);
+      opacity: 0.10;
+      width: 60px; height: 340px;
+      right: 50px; bottom: 0;
+      border-radius: 30px;
+      z-index: 1;
+      filter: blur(0.5px);
+      transform: rotate(8deg);
+    }
+
+    .hero-content {
+      z-index: 2;
+      position: relative;
+      max-width: 560px;
+    }
+    .hero-content h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #18192d;
+      margin-bottom: 1.2rem;
+      line-height: 1.14;
+      letter-spacing: -1px;
+    }
+    .hero-content .highlight {
+      color: var(--main-pink);
+    }
+    .hero-content p {
+      font-size: 1.12rem;
+      color: #3a3a3a;
+      margin-bottom: 2.1rem;
+      max-width: 440px;
+      line-height: 1.7;
+    }
+    .hero-content .actions {
+      display: flex;
+      gap: 1.2rem;
+    }
+    .hero-content .actions button {
+      background: var(--main-pink);
+      color: #fff;
+      border: none;
+      padding: 0.82rem 2.1rem;
+      border-radius: 2rem;
+      font-size: 1.09rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 12px #f4c2d9;
+      transition: background 0.18s, box-shadow 0.18s, transform 0.16s;
+    }
+    .hero-content .actions button.secondary {
+      background: #fff;
+      color: var(--main-pink);
+      border: 2px solid var(--main-pink);
+      box-shadow: none;
+    }
+    .hero-content .actions button:hover {
+      background: var(--main-purple);
+      color: #fff;
+      transform: translateY(-2px) scale(1.01);
+    }
+    .hero-content .actions button.secondary:hover {
+      background: var(--main-pink);
+      color: #fff;
+    }
+
+    /* Right-side prediction panel */
+    .hero-right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: transparent;
+      position: relative;
+      padding: 0 6vw 0 0;
+      min-width: 350px;
+    }
+    .prediction-card {
+      margin: 0 auto;
+      background: #fff;
+      border-radius: var(--card-radius);
+      box-shadow: 0 8px 48px #e8e3f7;
+      min-width: 340px;
+      max-width: 410px;
+      width: 100%;
+      padding: 2.2rem 2.2rem 2.4rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 3;
+      animation: fadeInUp 0.95s;
+    }
+    .prediction-card h2 {
+      color: var(--main-pink);
+      margin-bottom: 1.1rem;
+      font-size: 1.23rem;
+      font-weight: 800;
+    }
+    .prediction-card input[type=file] {
+      margin-bottom: 1.2rem;
+      width: 100%;
+      padding: 0.7rem 0.2rem;
+      border-radius: 8px;
+      border: 1px solid #e3e0e6;
+      font-size: 1rem;
+      background: #f8f6fa;
+      transition: box-shadow 0.18s;
+    }
+    .prediction-card input[type=file]:focus {
+      outline: none;
+      box-shadow: 0 3px 16px #ea4a8959;
+    }
+    .prediction-card button {
+      width: 100%;
+      font-weight: bold;
+      font-size: 1.09rem;
+      background: var(--main-pink);
+      border: none;
+      color: #fff;
+      border-radius: 1.5rem;
+      padding: 0.75rem 0;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s, transform 0.16s;
+      box-shadow: 0 2px 12px #f5e3f7;
+    }
+    .prediction-card button:hover, .prediction-card button:focus {
+      background: var(--main-purple);
+      transform: translateY(-2px) scale(1.01);
+    }
+    .prediction-result {
+      margin-top: 1.3rem;
+      font-size: 1.15rem;
+      color: #18192d;
+      font-weight: 700;
+      min-height: 2rem;
+      text-align: center;
+      width: 100%;
+    }
+    .prediction-result .pred-label {
+      color: var(--main-pink);
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+    .remedy-card {
+      margin-top: 1.6rem;
+      width: 100%;
+      background: #fffafc;
+      box-shadow: 0 2px 10px #fae0f0;
+      border-radius: 1.2rem;
+      padding: 1.1rem 1rem;
+      text-align: left;
+      animation: fadeInUp 0.55s;
+      border-left: 4px solid var(--main-pink);
+      border-top: 1.5px solid #f7d5fd;
+    }
+    .remedy-title {
+      color: var(--main-pink);
+      font-family: 'Montserrat', sans-serif;
+      margin-bottom: 0.6rem;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .remedy-list {
+      margin: 0.5rem 0 0 1.1rem;
+      color: #444;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      padding-left: 0.4rem;
+    }
+    .remedy-ok {
+      color: #4ca14c;
+      font-size: 1.13rem;
+      margin-top: 1.2rem;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: bold;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1100px) {
+      .main-hero { flex-direction: column; }
+      .hero-right, .hero-left {
+        min-width: unset;
+        max-width: unset;
+        padding: 2rem 4vw;
+      }
+      .abstract-bg .circle,
+      .abstract-bg .oval,
+      .abstract-bg .stripe { display: none; }
+    }
+    @media (max-width: 700px) {
+      .main-hero { flex-direction: column; }
+      .hero-right, .hero-left {
+        padding: 1.1rem 1vw 1.1rem 1vw;
+      }
+      .hero-content h1 {
+        font-size: 1.55rem;
+      }
+      .prediction-card {
+        min-width: unset;
+        max-width: 98vw;
+        padding: 1.2rem 0.7rem 1.2rem 0.7rem;
+      }
+    }
+    @media (max-width: 450px) {
+      .hero-content h1 { font-size: 1.04rem; }
+      .info-brand { font-size: 1rem; }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(35px);}
+      to { opacity: 1; transform: none;}
+    }
+  </style>
+</head>
+<body>
+  <div class="main-hero">
+    <!-- Left content -->
+    <div class="hero-left">
+      <div class="abstract-bg">
+        <div class="circle"></div>
+        <div class="oval"></div>
+        <div class="stripe"></div>
+      </div>
+      <div class="hero-content">
+        <h1>
+          <span class="highlight">Breast Cancer Detection</span> using Infrared Thermography
+        </h1>
+        <p>
+          Upload your thermogram image and get an instant, AI-powered screening result.<br>
+          <b>Early detection saves lives.</b> Our system leverages Convolutional Neural Network (CNN) technology for rapid, non-invasive breast cancer prediction.
+        </p>
+        <div class="actions">
+          <button onclick="document.getElementById('file').click();">Upload Now</button>
+          <button class="secondary" onclick="window.scrollTo({left:0,top:document.body.scrollHeight,behavior:'smooth'});">Learn More</button>
+        </div>
+      </div>
+    </div>
+    <!-- Right prediction card -->
+    <div class="hero-right">
+      <div class="prediction-card">
+        <h2>Thermogram Prediction</h2>
+        <form id="upload-form" enctype="multipart/form-data">
+          <input type="file" name="file" id="file" accept="image/*" required>
+          <button type="submit" class="btn btn-primary mt-2">Analyze Image</button>
+        </form>
+        <div id="result" class="prediction-result"></div>
+        <div id="remedies"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Learn more section at bottom -->
+  <div style="max-width:1100px;margin:3rem auto 2rem auto;">
+    <div style="display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;">
+      <div style="flex:1;min-width:250px;max-width:350px;background:#fff;border-radius:1.1rem;box-shadow:0 2px 12px #f1e5ff;padding:1.6rem;">
+        <h3 style="color:#9254ff;font-size:1.14rem;margin-bottom:0.7rem;">Why Early Detection?</h3>
+        <ul style="color:#444;font-size:1rem;line-height:1.6;padding-left:1.2em;">
+          <li>Early-stage detection increases survival rates up to 99%.</li>
+          <li>Infrared thermography is painless, non-invasive, and radiation-free.</li>
+          <li>AI helps find subtle patterns invisible to the naked eye.</li>
+        </ul>
+      </div>
+      <div style="flex:1;min-width:250px;max-width:350px;background:#fff;border-radius:1.1rem;box-shadow:0 2px 12px #f1e5ff;padding:1.6rem;">
+        <h3 style="color:#ea4a89;font-size:1.14rem;margin-bottom:0.7rem;">How it works</h3>
+        <ul style="color:#444;font-size:1rem;line-height:1.6;padding-left:1.2em;">
+          <li>Upload your infrared thermogram image.</li>
+          <li>Our CNN model analyzes the heat map.</li>
+          <li>Get results instantly, with remedies or reassurance.</li>
+        </ul>
+      </div>
+      <div style="flex:1;min-width:250px;max-width:350px;background:#fff;border-radius:1.1rem;box-shadow:0 2px 12px #f1e5ff;padding:1.6rem;">
+        <h3 style="color:#ff7a3c;font-size:1.14rem;margin-bottom:0.7rem;">Disclaimer</h3>
+        <ul style="color:#444;font-size:1rem;line-height:1.6;padding-left:1.2em;">
+          <li>This tool is for preliminary screening only.</li>
+          <li>Always consult a medical professional for diagnosis.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getRemediesHTML(label) {
+      if (label.toLowerCase() === "sick") {
+        return `
+          <div class="remedy-card">
+            <div class="remedy-title">Suggested Remedies & Next Steps</div>
+            <ul class="remedy-list">
+              <li>Consult a healthcare professional or oncologist promptly.</li>
+              <li>Schedule a mammogram and additional imaging as recommended.</li>
+              <li>Maintain a healthy diet and regular physical activity.</li>
+              <li>Avoid smoking and excessive alcohol.</li>
+              <li>Join a support group for emotional support.</li>
+              <li>Follow all medical advice and keep up with regular screenings.</li>
+            </ul>
+            <div class="remedy-title" style="margin-top:1rem;">Remember</div>
+            <ul class="remedy-list">
+              <li>Early detection significantly increases treatment success.</li>
+              <li>Do not panic; many findings can be benign. Only a doctor can confirm a diagnosis.</li>
+            </ul>
+          </div>
+        `;
+      } else if (label.toLowerCase() === "normal") {
+        return `
+          <div class="remedy-card">
+            <div class="remedy-ok">You are OK! No abnormality detected.</div>
+            <ul class="remedy-list">
+              <li>Continue regular self-exams and annual screenings.</li>
+              <li>Maintain a healthy lifestyle (balanced diet, exercise).</li>
+              <li>Stay informed about breast health and any new changes.</li>
+              <li>Report any unusual symptoms to your doctor.</li>
+            </ul>
+          </div>
+        `;
+      } else {
+        return "";
+      }
+    }
+
+    document.getElementById('upload-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('file');
+      if (!fileInput.files.length) return;
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const resultDiv = document.getElementById('result');
+      const remediesDiv = document.getElementById('remedies');
+      resultDiv.innerHTML = "Analyzing...";
+      remediesDiv.innerHTML = "";
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await response.json();
+        resultDiv.innerHTML = `<span class="pred-label">${data.prediction}</span>`;
+        remediesDiv.innerHTML = getRemediesHTML(data.prediction);
+      } catch (err) {
+        resultDiv.innerHTML = "Prediction failed.";
+        remediesDiv.innerHTML = "";
+      }
+    });
+  </script>
+</body>
+</html>
